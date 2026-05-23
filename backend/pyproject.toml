@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["app", "config"]
+
+[tool.setuptools.package-dir]
+"" = "."
+
+[project]
+name = "chuhui-backend"
+version = "1.0.0"
+description = "初会焙烤 - 初级会计职称考试刷题应用后端"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "sqlalchemy[asyncio]>=2.0.35",
+    "aiosqlite>=0.20.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.5.0",
+    "python-docx>=1.1.2",
+    "pdfplumber>=0.11.0",
+    "PyMuPDF>=1.24.0",
+    "openai>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=5.0.0",
+    "httpx>=0.28.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v --tb=short -m 'not integration'"
+markers = [
+    "integration: tests that hit the live DeepSeek API (requires network + API key)",
+]
+
+[tool.coverage.run]
+source = ["app", "config"]
+omit = ["tests/*"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+]

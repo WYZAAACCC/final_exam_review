@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}期末复习答题平台 - 首页{% endblock %}
+{% block content %}
+<div class="card" style="text-align: center; padding: 40px;">
+    <h2 style="font-size: 28px; color: #1a5276; margin-bottom: 10px;">📚 期末复习答题平台</h2>
+    <p style="color: #666; font-size: 16px;">从零开始，快速复习，轻松应考</p>
+</div>
+
+<div class="grid grid-4">
+    <div class="card" style="text-align: center;">
+        <div class="stat-number">{{ total }}</div>
+        <div class="stat-label">总题量</div>
+    </div>
+    <div class="card" style="text-align: center;">
+        <div class="stat-number">{{ practiced }}</div>
+        <div class="stat-label">已练习</div>
+    </div>
+    <div class="card" style="text-align: center;">
+        <div class="stat-number">{{ correct_count }}</div>
+        <div class="stat-label">答对题数</div>
+    </div>
+    <div class="card" style="text-align: center;">
+        <div class="stat-number">{{ "%.1f"|format((correct_count / total * 100) if total > 0 else 0) }}%</div>
+        <div class="stat-label">正确率</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom: 15px; color: #1a5276;">📋 按题型练习</h3>
+    <div class="grid grid-3">
+        {% for q_type, count in type_counts.items() %}
+        <a href="/quiz?type={{ q_type }}" class="btn btn-outline" style="text-align: center; padding: 20px;">
+            <div style="font-size: 20px; font-weight: 600;">{{ q_type }}</div>
+            <div style="font-size: 14px; margin-top: 5px;">{{ count }} 题</div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom: 15px; color: #1a5276;">🎯 训练模式</h3>
+    <div class="grid grid-3">
+        <a href="/quiz?type=all&mode=practice&count=10" class="btn btn-primary" style="text-align: center; padding: 20px;">
+            <div style="font-size: 18px;">自由练习</div>
+            <div style="font-size: 13px; margin-top: 5px;">随机10题</div>
+        </a>
+        <a href="/quiz?type=all&mode=practice&count=30" class="btn btn-warning" style="text-align: center; padding: 20px;">
+            <div style="font-size: 18px;">强化训练</div>
+            <div style="font-size: 13px; margin-top: 5px;">随机30题</div>
+        </a>
+        <a href="/exam" class="btn btn-danger" style="text-align: center; padding: 20px;">
+            <div style="font-size: 18px;">模拟考试</div>
+            <div style="font-size: 13px; margin-top: 5px;">限时答题</div>
+        </a>
+    </div>
+</div>
+{% endblock %}

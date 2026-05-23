@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}期末复习答题平台{% endblock %}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "SimHei", sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #1a5276, #2e86c1);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar h1 { font-size: 22px; font-weight: 600; }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+        .navbar a:hover { background: rgba(255,255,255,0.2); }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: white;
+        }
+        .btn-primary { background: #2e86c1; }
+        .btn-primary:hover { background: #1a5276; }
+        .btn-success { background: #27ae60; }
+        .btn-success:hover { background: #1e8449; }
+        .btn-warning { background: #f39c12; }
+        .btn-warning:hover { background: #d68910; }
+        .btn-danger { background: #e74c3c; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #2e86c1;
+            color: #2e86c1;
+        }
+        .btn-outline:hover { background: #2e86c1; color: white; }
+        .grid { display: grid; gap: 20px; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+        }
+        .stat-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: #2e86c1;
+        }
+        .stat-label {
+            font-size: 14px;
+            color: #888;
+            margin-top: 5px;
+        }
+        .question-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #fafbfc;
+        }
+        .question-type {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+        .type-choice { background: #3498db; }
+        .type-fill { background: #e67e22; }
+        .type-essay { background: #9b59b6; }
+        .type-calc { background: #e74c3c; }
+        .option-item {
+            display: block;
+            padding: 10px 15px;
+            margin: 8px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-item:hover { border-color: #2e86c1; background: #ebf5fb; }
+        .option-item.selected { border-color: #2e86c1; background: #d4e6f1; }
+        .option-item.correct { border-color: #27ae60; background: #d5f5e3; }
+        .option-item.wrong { border-color: #e74c3c; background: #fadbd8; }
+        .answer-input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+        .answer-input:focus { border-color: #2e86c1; outline: none; }
+        .result-box {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .result-correct { background: #d5f5e3; border-left: 4px solid #27ae60; }
+        .result-wrong { background: #fadbd8; border-left: 4px solid #e74c3c; }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2e86c1, #3498db);
+            border-radius: 4px;
+            transition: width 0.5s;
+        }
+        .timer {
+            font-size: 24px;
+            font-weight: 700;
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>📚 期末复习答题平台</h1>
+        <div>
+            <a href="/">首页</a>
+            <a href="/quiz?type=选择题">选择题</a>
+            <a href="/quiz?type=填空题">填空题</a>
+            <a href="/quiz?type=简答题">简答题</a>
+            <a href="/exam">模拟考试</a>
+            <a href="/stats">统计</a>
+        </div>
+    </nav>
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

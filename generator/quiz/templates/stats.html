@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}期末复习答题平台 - 统计{% endblock %}
+{% block content %}
+<div class="card">
+    <h3 style="color: #1a5276; margin-bottom: 20px;">📊 练习统计</h3>
+
+    <h4 style="margin-bottom: 15px;">按题型统计</h4>
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
+        <thead>
+            <tr style="background: #f8f9fa;">
+                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6;">题型</th>
+                <th style="padding: 12px; text-align: center; border-bottom: 2px solid #dee2e6;">已练习</th>
+                <th style="padding: 12px; text-align: center; border-bottom: 2px solid #dee2e6;">答对</th>
+                <th style="padding: 12px; text-align: center; border-bottom: 2px solid #dee2e6;">正确率</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stat in type_stats %}
+            <tr>
+                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">{{ stat.type }}</td>
+                <td style="padding: 12px; text-align: center; border-bottom: 1px solid #dee2e6;">{{ stat.practiced or 0 }}</td>
+                <td style="padding: 12px; text-align: center; border-bottom: 1px solid #dee2e6;">{{ stat.correct or 0 }}</td>
+                <td style="padding: 12px; text-align: center; border-bottom: 1px solid #dee2e6;">
+                    {{ "%.1f"|format((stat.correct / stat.practiced * 100) if stat.practiced and stat.practiced > 0 else 0) }}%
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if chapter_stats %}
+    <h4 style="margin-bottom: 15px;">按章节统计</h4>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background: #f8f9fa;">
+                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6;">章节</th>
+                <th style="padding: 12px; text-align: center; border-bottom: 2px solid #dee2e6;">已练习</th>
+                <th style="padding: 12px; text-align: center; border-bottom: 2px solid #dee2e6;">答对</th>
+                <th style="padding: 12px; text-align: center; border-bottom: 2px solid #dee2e6;">正确率</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stat in chapter_stats %}
+            <tr>
+                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">{{ stat.chapter }}</td>
+                <td style="padding: 12px; text-align: center; border-bottom: 1px solid #dee2e6;">{{ stat.practiced or 0 }}</td>
+                <td style="padding: 12px; text-align: center; border-bottom: 1px solid #dee2e6;">{{ stat.correct or 0 }}</td>
+                <td style="padding: 12px; text-align: center; border-bottom: 1px solid #dee2e6;">
+                    {{ "%.1f"|format((stat.correct / stat.practiced * 100) if stat.practiced and stat.practiced > 0 else 0) }}%
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endblock %}

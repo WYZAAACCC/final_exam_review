@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}期末复习答题平台 - 答题{% endblock %}
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h3 style="color: #1a5276;">
+            {% if mode == 'exam' %}📝 模拟考试{% else %}✏️ {{ q_type }}练习{% endif %}
+        </h3>
+        <div>
+            <span id="progress-text" style="color: #888;">0 / {{ questions|length }}</span>
+            {% if mode == 'exam' %}
+            <span class="timer" id="exam-timer" style="margin-left: 20px;">90:00</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress-bar" style="width: 0%;"></div>
+    </div>
+</div>
+
+<form id="quiz-form">
+    {% for q in questions %}
+    <div class="question-card" id="q-{{ q.id }}" data-type="{{ q.type }}" data-id="{{ q.id }}">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <span class="question-type
+                {% if '选择' in q.type %}type-choice
+                {% elif '填空' in q.type %}type-fill
+                {% elif '简答' in q.type %}type-essay
+                {% elif '计算' in q.type %}type-calc
+                {% else %}type-essay{% endif %}">
+                {{ q.type }}
+            </span>
+            <span style="color: #888; font-size: 14px;">第 {{ loop.index }} 题</span>
+        </div>
+
+        <div style="font-size: 16px; margin-bottom: 15px; line-height: 1.8;">
+            {{ q.content }}
+        </div>
+
+        {% if q.has_image and q.image_path %}
+        <div style="margin-bottom: 15px;">
+            <img src="/static/images/{{ q.image_path|basename }}" alt="题目图片" style="max-width: 100%; border-radius: 8px;">
+        </div>
+        {% endif %}
+
+        {% if '选择' in q.type and q.options %}
+        <div class="options-container">
+            {% for opt in q.options %}
+            <label class="option-item" onclick="selectOption(this, {{ q.id }})">
+                <input type="radio" name="answer_{{ q.id }}" value="{{ opt[:1] }}" style="display: none;">
+                {{ opt }}
+            </label>
+            {% endfor %}
+        </div>
+        {% elif '填空' in q.type %}
+        <input type="text" class="answer-input" name="answer_{{ q.id }}" placeholder="请输入答案..." data-qid="{{ q.id }}">
+        {% else %}
+        <textarea class="answer-input" name="answer_{{ q.id }}" rows="5" placeholder="请输入答案..." data-qid="{{ q.id }}" style="resize: vertical;"></textarea>
+        {% endif %}
+
+        <div class="result-area" id="result-{{ q.id }}" style="display: none;"></div>
+    </div>
+    {% endfor %}
+
+    <div style="text-align: center; margin: 30px 0;">
+        <button type="button" class="btn btn-success" style="font-size: 18px; padding: 15px 50px;" onclick="submitQuiz()">
+            🎯 提交答案
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const questions = {{ questions | tojson }};
+const mode = "{{ mode }}";
+let answered = 0;
+
+function selectOption(element, qId) {
+    const container = element.parentElement;
+    container.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
+    element.classList.add('selected');
+    element.querySelector('input').checked = true;
+    updateProgress();
+}
+
+function updateProgress() {
+    const total = questions.length;
+    let answered = 0;
+    questions.forEach(q => {
+        const input = document.querySelector(`[name="answer_${q.id}"]`);
+        if (input) {
+            if (input.type === 'radio') {
+                const checked = document.querySelector(`[name="answer_${q.id}"]:checked`);
+                if (checked) answered++;
+            } else if (input.value.trim()) {
+                answered++;
+            }
+        }
+    });
+    document.getElementById('progress-text').textContent = `${answered} / ${total}`;
+    document.getElementById('progress-bar').style.width = `${(answered / total * 100)}%`;
+}
+
+document.querySelectorAll('.answer-input').forEach(input => {
+    input.addEventListener('input', updateProgress);
+});
+
+function submitQuiz() {
+    const answers = [];
+    questions.forEach(q => {
+        const input = document.querySelector(`[name="answer_${q.id}"]`);
+        let userAnswer = '';
+        if (input) {
+            if (input.type === 'radio') {
+                const checked = document.querySelector(`[name="answer_${q.id}"]:checked`);
+                userAnswer = checked ? checked.value : '';
+            } else {
+                userAnswer = input.value;
+            }
+        }
+        answers.push({ question_id: q.id, answer: userAnswer });
+    });
+
+    fetch('/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ answers: answers })
+    })
+    .then(res => res.json())
+    .then(data => {
+        data.results.forEach(result => {
+            const resultArea = document.getElementById(`result-${result.question_id}`);
+            const qCard = document.getElementById(`q-${result.question_id}`);
+
+            resultArea.style.display = 'block';
+            if (result.is_correct) {
+                resultArea.className = 'result-box result-correct';
+                resultArea.innerHTML = `<strong>✅ 正确！</strong>`;
+            } else {
+                resultArea.className = 'result-box result-wrong';
+                resultArea.innerHTML = `<strong>❌ 错误</strong><br>正确答案：${result.correct_answer}`;
+            }
+
+            if (result.explanation) {
+                resultArea.innerHTML += `<br><br>📖 解析：${result.explanation}`;
+            }
+
+            qCard.querySelectorAll('.option-item').forEach(opt => {
+                const optText = opt.textContent.trim();
+                const correctLetter = result.correct_answer.trim()[0];
+                if (optText.startsWith(correctLetter)) {
+                    opt.classList.add('correct');
+                }
+                if (opt.classList.contains('selected') && !result.is_correct) {
+                    opt.classList.add('wrong');
+                }
+            });
+        });
+
+        const scoreArea = document.createElement('div');
+        scoreArea.className = 'card';
+        scoreArea.style.textAlign = 'center';
+        scoreArea.innerHTML = `
+            <h2 style="color: #1a5276;">考试结果</h2>
+            <div style="font-size: 48px; font-weight: 700; color: ${data.score >= 60 ? '#27ae60' : '#e74c3c'}; margin: 20px 0;">
+                ${data.score}分
+            </div>
+            <p>答对 ${data.correct_count} / ${data.total_count} 题</p>
+            <a href="/" class="btn btn-primary" style="margin-top: 20px;">返回首页</a>
+        `;
+        document.querySelector('.container').insertBefore(scoreArea, document.querySelector('.question-card'));
+        document.querySelector('#quiz-form button').style.display = 'none';
+        window.scrollTo(0, 0);
+    })
+    .catch(err => alert('提交失败: ' + err));
+}
+
+{% if mode == 'exam' %}
+let timeLeft = 90 * 60;
+const timerEl = document.getElementById('exam-timer');
+const timerInterval = setInterval(() => {
+    timeLeft--;
+    const mins = Math.floor(timeLeft / 60);
+    const secs = timeLeft % 60;
+    timerEl.textContent = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+    if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        submitQuiz();
+    }
+}, 1000);
+{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,67 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+venv/
+.env
+.venv/
+
+# Environment files (keep .env.example)
+.env
+apykey.txt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node
+node_modules/
+.npm-cache/
+
+# Frontend build output
+frontend/dist/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded files / test data
+backend/uploads/*.txt
+!backend/uploads/.gitkeep
+
+# Local data (not for release)
+_local/
+
+# Video files
+*.mp4
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temp files
+*_output.txt
+*_test_output.txt
+*_out*.txt
+*_testbuf.txt
+*.bak
+
+# Coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Claude
+.claude/
